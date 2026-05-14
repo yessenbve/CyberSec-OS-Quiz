@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSec & OS Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --accent: #00f5c4;
+    --accent2: #7b61ff;
+    --danger: #ff4d6d;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(0,245,196,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(123,97,255,0.07) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .header .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .header h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 10px rgba(0,245,196,0.5);
+  }
+
+  .progress-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-bottom: 28px;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 12px;
+  }
+
+  .score-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .score-pill .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .score-pill.correct .dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .score-pill.wrong .dot { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+  .score-pill .num { font-size: 16px; font-weight: 700; }
+  .score-pill.correct .num { color: var(--accent); }
+  .score-pill.wrong .num { color: var(--danger); }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    opacity: 0.6;
+  }
+
+  .q-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .q-text {
+    font-size: clamp(17px, 2.5vw, 21px);
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(0,245,196,0.3);
+    transform: translateX(4px);
+    background: rgba(0,245,196,0.04);
+  }
+
+  .option-btn .opt-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    transition: all 0.2s;
+  }
+
+  .option-btn span.opt-text {
+    position: relative;
+    z-index: 1;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* States */
+  .option-btn.correct {
+    border-color: var(--accent);
+    background: rgba(0,245,196,0.08);
+    animation: pulseGreen 0.5s ease;
+  }
+  .option-btn.correct .opt-label {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(255,77,109,0.08);
+    animation: pulseRed 0.5s ease;
+  }
+  .option-btn.wrong .opt-label {
+    background: var(--danger);
+    color: white;
+    border-color: var(--danger);
+  }
+
+  @keyframes pulseGreen {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+  @keyframes pulseRed {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 20px;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+    animation: fadeUp 0.3s ease forwards;
+  }
+
+  .feedback.show { display: flex; align-items: center; gap: 12px; }
+  .feedback.correct-fb { background: rgba(0,245,196,0.08); border: 1px solid rgba(0,245,196,0.25); color: var(--accent); }
+  .feedback.wrong-fb { background: rgba(255,77,109,0.08); border: 1px solid rgba(255,77,109,0.25); color: #ff6b84; }
+  .feedback .fb-icon { font-size: 20px; flex-shrink: 0; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TEXT ANSWER */
+  .text-answer-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 15px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+
+  .text-answer-box strong { color: var(--accent); font-style: normal; }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    margin-top: 24px;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--bg);
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    animation: fadeUp 0.3s ease forwards;
+  }
+
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,245,196,0.25); }
+  .next-btn.show { display: block; }
+
+  /* RESULTS */
+  .results {
+    text-align: center;
+    display: none;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .results.show { display: block; }
+
+  .results-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
+  .results h2 { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+  .results-score { font-family: 'Space Mono', monospace; font-size: 52px; font-weight: 700; margin: 24px 0; }
+  .results-score .big { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .results-score .total { color: var(--muted); font-size: 32px; }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+  }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .stat-box .stat-val { font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .stat-box .stat-lbl { font-size: 12px; color: var(--muted); }
+  .stat-box.correct-stat .stat-val { color: var(--accent); }
+  .stat-box.wrong-stat .stat-val { color: var(--danger); }
+
+  .restart-btn {
+    padding: 16px 40px;
+    background: transparent;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .restart-btn:hover { background: var(--accent); color: var(--bg); transform: translateY(-2px); }
+
+  /* CARD TRANSITION */
+  .card.slide-out {
+    animation: slideOut 0.3s ease forwards;
+  }
+
+  @keyframes slideOut {
+    to { opacity: 0; transform: translateX(-30px) scale(0.97); }
+  }
+
+  .card-wrap {
+    animation: slideIn 0.35s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px) scale(0.97); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="tag">// knowledge check</span>
+    <h1>CyberSec & OS Quiz</h1>
+  </div>
+
+  <div id="quiz-section">
+    <div class="score-bar">
+      <div class="score-pill correct"><div class="dot"></div><div class="num" id="correct-count">0</div><div>correct</div></div>
+      <div class="score-pill wrong"><div class="dot"></div><div class="num" id="wrong-count">0</div><div>wrong</div></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0 / 108</div>
+
+    <div class="card-wrap" id="card-wrap">
+      <div class="card" id="quiz-card">
+        <div class="q-number" id="q-number">QUESTION 01</div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="results" id="results-section">
+    <span class="results-emoji" id="results-emoji">🎯</span>
+    <h2 id="results-title">Quiz Complete!</h2>
+    <div class="results-score">
+      <span class="big" id="final-score">0</span><span class="total"> / 108</span>
+    </div>
+    <div class="grade-badge" id="grade-badge"></div>
+    <div class="results-stats">
+      <div class="stat-box correct-stat">
+        <div class="stat-val" id="r-correct">0</div>
+        <div class="stat-lbl">Correct Answers</div>
+      </div>
+      <div class="stat-box wrong-stat">
+        <div class="stat-val" id="r-wrong">0</div>
+        <div class="stat-lbl">Wrong Answers</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="r-pct" style="color:var(--accent2)">0%</div>
+        <div class="stat-lbl">Accuracy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="r-skipped" style="color:var(--muted)">0</div>
+        <div class="stat-lbl">Text Answers</div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">↺ Restart Quiz</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {q:"Which tool resolves hostnames to IPs via DNS query?",opts:["nslookup","ifconfig","netstat","traceroute"],ans:0},
+  {q:"Which mechanism enforces encrypted disk at rest?",opts:["FDE","IDS","IPS","VPN"],ans:0},
+  {q:"Which network control limits broadcast domains?",opts:["NAT","DNS","VLAN","ARP"],ans:2},
+  {q:"Which protocol version of SNMP is secure by design?",opts:["SNMPv1","SNMPv2c","SNMPv3","SNMPv0"],ans:2},
+  {q:"Which practice ensures patches are applied systematically?",opts:["log rotation","port scanning","key reuse","patch management"],ans:3},
+  {q:"Which approach verifies identity continuously during a session?",opts:["password only","static token","continuous authentication","one-time login"],ans:2},
+  {q:"Which model bases decisions on attributes and context?",opts:["RBAC","ABAC","MAC","DAC"],ans:1},
+  {q:"Which technique isolates untrusted code execution?",opts:["mirroring","routing","bridging","sandboxing"],ans:3},
+  {q:"Which mitigation randomizes memory addresses?",opts:["sandboxing","signing","ASLR","DEP"],ans:2},
+  {q:"Which protection enforces memory non-executable regions?",opts:["ASLR only","antivirus","DEP/NX","firewall"],ans:2},
+  {q:"Which attack abuses file upload functionality?",opts:["SQLi","web shell upload","CSRF","XSS"],ans:1},
+  {q:"Which control validates input formats and ranges?",opts:["input validation","output encoding","backup","logging"],ans:0},
+  {q:"Which concept separates duties to prevent fraud?",opts:["segregation of duties","least privilege","default allow","single admin"],ans:0},
+  {q:"Which practice reduces password cracking success?",opts:["hash truncation","compression","encoding","salting"],ans:3},
+  {q:"Which mechanism rotates cryptographic keys periodically?",opts:["key caching","key reuse","key sharing","key rotation"],ans:3},
+  {q:"Which attack uses forged source IPs?",opts:["DNS spoofing","MITM","ARP spoofing","IP spoofing"],ans:3},
+  {q:"Which log property ensures it has not been altered?",opts:["redundancy","immutability","compression","availability"],ans:1},
+  {q:"Which header manipulation attack targets web apps?",opts:["SQLi","CSRF","HTTP request smuggling","XSS"],ans:2},
+  {q:"Which TLS property ensures data integrity?",opts:["caching","MAC/AEAD","routing","compression"],ans:1},
+  {q:"Which encryption mode may leak patterns if not used with IVs properly?",opts:["CTR","CBC","ECB","GCM"],ans:2},
+  {q:"Which tool can capture network packets for analysis?",opts:["switch","router","sniffer","firewall"],ans:2},
+  {q:"Which malware disguises itself as legitimate software?",opts:["rootkit","trojan","worm","virus"],ans:1},
+  {q:"Which cloud risk is commonly due to human error?",opts:["hardware failure","misconfiguration","downtime","latency"],ans:1},
+  {q:"Which metric defines acceptable data loss window?",opts:["RTO","MTTR","SLA","RPO"],ans:3},
+  {q:"Which DNS attack injects false records into cache?",opts:["DNS cache poisoning","MITM","XSS","ARP spoofing"],ans:0},
+  {q:"Which command lists running processes?",opts:["pwd","cd","ps"],ans:2},
+  {q:"Which attack floods half-open TCP connections?",opts:["ICMP flood","UDP flood","SYN flood","XSS"],ans:2},
+  {q:"Which control reduces blast radius via isolation?",opts:["monitoring","backup","segmentation","encryption"],ans:2},
+  {q:"Which protocol is plaintext for file transfer?",opts:["SFTP","FTPS","FTP","HTTPS"],ans:2},
+  {q:"Which system prevents execution of non-approved binaries?",opts:["logging","application allowlisting","monitoring","blacklisting"],ans:1},
+  {q:"Which IDS type monitors a single host?",opts:["proxy","WAF","NIDS","HIDS"],ans:3},
+  {q:"Which scenario is a TOCTOU vulnerability?",opts:["packet loss","login timeout","password reuse","resource changes after validation before use"],ans:3},
+  {q:"Which concept ensures actions can be linked to a user?",opts:["accountability","availability","integrity","confidentiality"],ans:0},
+  {q:"Which principle limits user access to the minimum necessary?",opts:["open access","default allow","shared accounts","least privilege"],ans:3},
+  {q:"Which protocol is insecure due to plaintext credentials?",opts:["SSH","SFTP","HTTPS","Telnet"],ans:3},
+  {q:"Trying many passwords systematically is:",opts:["MITM","brute force","DoS","XSS"],ans:1},
+  {q:"Which command traces the path packets take to a destination?",opts:["ifconfig","ping","traceroute","netstat"],ans:2},
+  {q:"Asymmetric cryptography uses:",opts:["public/private key pairs","single shared key","hash only","no keys"],ans:0},
+  {q:"Email-based deception to trick users is:",opts:["MITM","DoS","sniffing","phishing"],ans:3},
+  {q:"Which port is used by Telnet?",opts:["22","25","23","21"],ans:2},
+  {q:"Which protocol assigns IP addresses dynamically?",opts:["ARP","DHCP","DNS","ICMP"],ans:1},
+  {q:"A distributed attack using many sources is called:",opts:["phishing","MITM","DDoS","DoS"],ans:2},
+  {q:"Which attack injects malicious SQL into queries?",opts:["XSS","CSRF","SQL injection","MITM"],ans:2},
+  {q:"Which command shows network interface configuration?",opts:["ping","netstat","ifconfig","route"],ans:2},
+  {q:"Which protocol retrieves email while allowing server-side storage?",opts:["HTTP","FTP","SMTP","IMAP"],ans:3},
+  {q:"Which port is commonly used for SSH?",opts:["21","22","23","25"],ans:1},
+  {q:"Which attack manipulates ARP tables to redirect traffic?",opts:["ARP spoofing","DNS poisoning","MITM","DoS"],ans:0},
+  {q:"Which attack steals cookies via injected scripts?",opts:["SQLi","DoS","MITM","XSS"],ans:3},
+  {q:"Symmetric encryption uses:",opts:["no keys","public/private key pair","hashes only","the same key for encrypt/decrypt"],ans:3},
+  {q:"Which protocol provides secure remote shell access?",opts:["FTP","SSH","SMTP","Telnet"],ans:1},
+  {q:"Which attack overwhelms resources to disrupt availability?",opts:["MITM","XSS","phishing","DoS"],ans:3},
+  {q:"Which command queries DNS servers for name resolution?",opts:["traceroute","ping","nslookup","netstat"],ans:2},
+  {q:"Which protocol uses port 53 by default?",opts:["DNS","HTTP","FTP","SMTP"],ans:0},
+  {q:"Which control type restores systems after an incident?",opts:["preventive","deterrent","detective","corrective"],ans:3},
+  {q:"Which attack exploits browser trust by forcing unwanted actions?",opts:["XSS","MITM","CSRF","SQLi"],ans:2},
+  {q:"Which Linux command changes file permissions?",opts:["chown","chmod"],ans:1},
+  {q:"Which technique uses precomputed hashes to crack passwords?",opts:["spoofing","dictionary attack","brute force","rainbow table"],ans:3},
+  {q:"UDP lacks built-in:",opts:["simplicity","reliability","speed","low overhead"],ans:1},
+  {q:"SMTP is primarily used for:",opts:["encrypting mail","routing packets","sending mail","receiving mail"],ans:2},
+  {q:"Which command displays active connections and listening ports?",opts:["route","ifconfig","netstat","ping"],ans:2},
+  {q:"RTO defines acceptable:",opts:["data loss","latency","downtime","throughput"],ans:2},
+  {q:"ARP poisoning most directly enables which attack?",opts:["MITM","DoS","phishing","DNS spoofing"],ans:0},
+  {q:"A firewall tracking connection state is described as:",opts:["stateful","stateless","NAT-only","packet-only"],ans:0},
+  {q:"Which property means a hash function is one-way?",opts:["reversibility","irreversibility","encryption","compression"],ans:1},
+  {q:"Which algorithm is symmetric encryption?",opts:["AES","Diffie-Hellman","ECC","RSA"],ans:0},
+  {q:"Which default port is used for HTTPS?",opts:["80","21","443","25"],ans:2},
+  {q:"Which biometric modality generally has low false acceptance rates?",opts:["iris","voice","face","signature"],ans:0},
+  {q:"Which backup type stores changes since the last full backup?",opts:["snapshot","incremental","differential","full"],ans:2},
+  {q:"Which RAID level mirrors data for redundancy?",opts:["RAID 5","RAID 0","RAID 1","RAID 10"],ans:2},
+  {q:"Which site type requires setup before becoming operational?",opts:["hot site","mirror site","cold site","warm site"],ans:2},
+  {q:"Which IR phase focuses on isolating affected systems to limit spread?",opts:["recovery","identification","eradication","containment"],ans:3},
+  {q:"Which wireless attack uses a rogue AP to mimic a legitimate network?",opts:["deauthentication","evil twin","jamming","war driving"],ans:1},
+  {q:"Which malware can self-propagate across networks without user action?",opts:["spyware","worm","trojan","virus"],ans:1},
+  {q:"Which vulnerability class arises from unsanitized database inputs?",opts:["buffer overflow","SQL injection","XSS","CSRF"],ans:1},
+  {q:"Which attack intercepts and possibly alters communications between two parties?",opts:["MITM","SQLi","XSS","DoS"],ans:0},
+  {q:"Which phase identifies live hosts and gathers initial information?",opts:["exploitation","reporting","scanning","reconnaissance"],ans:3},
+  {q:"Which testing approach assumes no prior knowledge of the system?",opts:["white box","internal test","grey box","black box"],ans:3},
+  {q:"Which cloud model offers the least customer control over the stack?",opts:["IaaS","SaaS","PaaS","DaaS"],ans:1},
+  {q:"Which protocol secures HTTP with encryption and integrity?",opts:["SMTP","FTP","HTTPS","HTTP"],ans:2},
+  {q:"Which WPA feature mitigates offline dictionary attacks?",opts:["SAE","TKIP","PSK","WEP"],ans:0},
+  {q:"Which network segment isolates public-facing services from the internal network?",opts:["WAN","LAN","DMZ","VLAN"],ans:2},
+  {q:"Which document type provides recommended but non-mandatory guidance?",opts:["policy","standard","procedure","guideline"],ans:3},
+  {q:"Which access control model assigns permissions based on job roles?",opts:["RBAC","MAC","ABAC","DAC"],ans:0},
+  {q:"Which CIA principle ensures systems and data are accessible when needed?",opts:["availability","authenticity","integrity","confidentiality"],ans:0},
+  {q:"Which function returns the current working directory?",opts:["mkdir","getcwd","listdir","chdir"],ans:1},
+  {q:"Which file mode truncates an existing file upon open?",opts:["r (read)","w (write)","a (append)","x (exclusive)"],ans:1,explain:"The 'w' (write) mode truncates an existing file upon open."},
+  {q:"Which list method removes the first occurrence of a given value?",opts:["remove","pop","delete","clear"],ans:0},
+  {q:"Which keyword skips the rest of the current loop iteration?",opts:["exit","continue","break","return"],ans:1},
+  {q:"Which Python construct defines an anonymous function?",opts:["def","method","func","lambda"],ans:3},
+  {q:"Which VPN approach operates at Layer 3 and can provide confidentiality and integrity?",opts:["IPSec","SSL (application layer only)","PPTP","L2TP (without IPSec)"],ans:0},
+  {q:"Which authentication system relies on tickets and synchronized time?",opts:["RADIUS","TACACS+","LDAP","Kerberos"],ans:3},
+  {q:"Which AAA protocol typically encrypts only the password field?",opts:["RADIUS","LDAP","Kerberos","TACACS+"],ans:0},
+  {q:"Which NAT type maps many private hosts to a single public IP with port translation?",opts:["PAT","static NAT","dynamic NAT","one-to-one NAT"],ans:0},
+  {q:"Which protocol offers best-effort, connectionless delivery?",opts:["UDP","TCP","HTTPS","IPSec"],ans:0},
+  {q:"Which protocol resolves IP addresses to MAC addresses?",opts:["ICMP","DHCP","ARP","DNS"],ans:2},
+  {q:"Which OSI layer provides end-to-end reliability and flow control?",opts:["data link","session","transport","network"],ans:2},
+  {q:"Which topology's central node is a single point of failure?",opts:["mesh","star","ring","bus"],ans:1},
+  {q:"Which device forwards frames based on MAC addresses?",opts:["switch","router","firewall","hub"],ans:0},
+  {q:"Which systemctl action re-reads configuration without a full restart?",opts:["start","reload","restart","enable"],ans:1},
+  {q:"Which pager allows interactive navigation of large files without loading all into memory?",opts:["head","less","cat","tail"],ans:1},
+  {q:"Which utility archives multiple files into a single stream before optional compression?",opts:["tar","rar","gzip","zip"],ans:0},
+  {q:"Which tool searches for text patterns within files using regular expressions?",opts:["locate","find","grep"],ans:2},
+  {q:"Which Linux command removes a directory only if it is empty?",opts:["rmdir","del","rm -rf"],ans:0},
+  {q:"Password + security question uses which number of factors?",opts:["1 factor (both are 'something you know')","2 factors","3 factors","0 factors"],ans:0,explain:"Both password and security question are 'something you know' — same factor category. So it's only 1 factor."},
+  {q:"Silent alteration of database records without disclosure is a breach of which CIA element?",opts:["authenticity","availability","integrity","confidentiality"],ans:2},
+  {q:"A banner warning users about monitoring mainly functions as which control type?",opts:["detective","preventive","deterrent","corrective"],ans:2},
+  {q:"Which control type primarily reduces the likelihood of an incident before it occurs?",opts:["detective","deterrent","preventive","corrective"],ans:2},
+  {q:"Which term represents the combination of likelihood and impact for a potential event affecting an asset?",opts:["control","risk","threat","vulnerability"],ans:1}
+];
+
+// ── shuffle helper ──────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── state ────────────────────────────────────────────────────────
+let shuffled = [];       // shuffled question order for this session
+let currentIdx = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+
+// history[i] = { selectedIdx, wasCorrect } — for already-answered questions
+let history = [];
+
+const labels = ['A','B','C','D','E','F'];
+function pad(n) { return String(n).padStart(2,'0'); }
+
+// ── init / restart ───────────────────────────────────────────────
+function initQuiz() {
+  shuffled = shuffle(questions);
+  currentIdx = 0; correctCount = 0; wrongCount = 0; history = [];
+  document.getElementById('correct-count').textContent = '0';
+  document.getElementById('wrong-count').textContent = '0';
+  document.getElementById('quiz-section').style.display = 'block';
+  document.getElementById('results-section').className = 'results';
+  renderQuestion();
+}
+
+// ── render ───────────────────────────────────────────────────────
+function renderQuestion() {
+  answered = false;
+  const q = shuffled[currentIdx];
+  const total = shuffled.length;
+  const pct = (currentIdx / total) * 100;
+
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${currentIdx} / ${total}`;
+  document.getElementById('q-number').textContent = `QUESTION ${pad(currentIdx+1)}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span class="opt-text">${opt}</span>`;
+    btn.onclick = () => handleAnswer(i);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  // If this question was already answered (going back then forward), restore state
+  if (history[currentIdx] !== undefined) {
+    restoreAnsweredState(currentIdx);
+  }
+
+  // Show/hide prev button
+  const prevBtn = document.getElementById('prev-btn');
+  prevBtn.style.display = currentIdx > 0 ? 'block' : 'none';
+
+  // Re-trigger slide animation
+  const wrap = document.getElementById('card-wrap');
+  wrap.style.animation = 'none';
+  wrap.offsetHeight;
+  wrap.style.animation = '';
+}
+
+function restoreAnsweredState(idx) {
+  answered = true;
+  const q = shuffled[idx];
+  const h = history[idx];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  btns[h.selectedIdx].classList.add(h.wasCorrect ? 'correct' : 'wrong');
+  if (!h.wasCorrect) btns[q.ans].classList.add('correct');
+
+  const correctText = q.opts[q.ans];
+  if (h.wasCorrect) {
+    showFeedback(true, '✓ Correct!');
+  } else {
+    const extra = q.explain ? ` — ${q.explain}` : '';
+    showFeedback(false, `✗ Wrong. Correct answer: <strong>${labels[q.ans]}) ${correctText}</strong>${extra}`);
+  }
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+// ── answer handling ──────────────────────────────────────────────
+function handleAnswer(selectedIdx) {
+  if (answered) return;
+  answered = true;
+
+  const q = shuffled[currentIdx];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = selectedIdx === q.ans;
+
+  // Only count first-time answers
+  if (history[currentIdx] === undefined) {
+    if (isCorrect) { correctCount++; document.getElementById('correct-count').textContent = correctCount; }
+    else           { wrongCount++;   document.getElementById('wrong-count').textContent = wrongCount; }
+  }
+
+  history[currentIdx] = { selectedIdx, wasCorrect: isCorrect };
+
+  btns[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[q.ans].classList.add('correct');
+
+  if (isCorrect) {
+    showFeedback(true, '✓ Correct!');
+  } else {
+    const correctText = q.opts[q.ans];
+    const extra = q.explain ? ` — ${q.explain}` : '';
+    showFeedback(false, `✗ Wrong. Correct answer: <strong>${labels[q.ans]}) ${correctText}</strong>${extra}`);
+  }
+
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function showFeedback(isCorrect, msg) {
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `<span class="fb-icon">${isCorrect ? '🎯' : '💡'}</span><span>${msg}</span>`;
+}
+
+// ── navigation ───────────────────────────────────────────────────
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= shuffled.length) showResults();
+  else renderQuestion();
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+}
+
+// ── results ──────────────────────────────────────────────────────
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const rs = document.getElementById('results-section');
+  rs.className = 'results show';
+
+  const pct = Math.round((correctCount / shuffled.length) * 100);
+  document.getElementById('final-score').textContent = correctCount;
+  document.getElementById('r-correct').textContent = correctCount;
+  document.getElementById('r-wrong').textContent = wrongCount;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('r-skipped').textContent = shuffled.length - correctCount - wrongCount;
+
+  let emoji, title, grade, gradeBg;
+  if (pct >= 90) { emoji='🏆'; title='Outstanding!'; grade='S RANK'; gradeBg='linear-gradient(135deg,#00f5c4,#7b61ff)'; }
+  else if (pct >= 75) { emoji='🎯'; title='Great Job!'; grade='A RANK'; gradeBg='linear-gradient(135deg,#00f5c4,#00c8ff)'; }
+  else if (pct >= 60) { emoji='👍'; title='Not Bad!'; grade='B RANK'; gradeBg='linear-gradient(135deg,#7b61ff,#b06aff)'; }
+  else if (pct >= 40) { emoji='📚'; title='Keep Studying!'; grade='C RANK'; gradeBg='linear-gradient(135deg,#ff9f43,#ff6b81)'; }
+  else { emoji='💪'; title='Keep Going!'; grade='D RANK'; gradeBg='linear-gradient(135deg,#ff4d6d,#c0392b)'; }
+
+  document.getElementById('results-emoji').textContent = emoji;
+  document.getElementById('results-title').textContent = title;
+  const badge = document.getElementById('grade-badge');
+  badge.textContent = grade;
+  badge.style.background = gradeBg;
+  badge.style.color = '#0a0a0f';
+}
+
+function restartQuiz() { initQuiz(); }
+
+// ── start ────────────────────────────────────────────────────────
+initQuiz();
+</script>
+</body>
+</html>
